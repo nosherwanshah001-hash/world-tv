@@ -16,6 +16,10 @@ A simple web page for browsing and watching free, publicly available TV channels
 
 GitHub Pages on a free account needs the repository to be public.
 
+## Password
+
+The site asks for a password before showing anything. The default is `0000`. This is a light lock on the page, not real security: the repository is public, so the code and channel list can still be read on GitHub.
+
 ## Good to know
 
 - This site hosts no video. It only links to streams that broadcasters and others have made publicly available.

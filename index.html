@@ -64,9 +64,23 @@ main{padding:12px 0 40px}
 .empty{color:var(--muted);padding:30px 0;text-align:center}
 footer{color:var(--muted);font-size:12px;padding:0 0 30px}
 footer a{color:var(--muted)}
+#gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:20px}
+#gate form{width:100%;max-width:320px;display:grid;gap:12px;text-align:center}
+#gate h2{margin:0;font-size:22px}
+#gate input{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;min-height:46px;text-align:center;font-size:18px;letter-spacing:.2em}
+#gate button{background:var(--accent);color:#1a1206;border:0;border-radius:10px;padding:12px;font-weight:600;cursor:pointer}
+#gateMsg{color:var(--bad);font-size:13px;min-height:18px}
+body.locked>:not(#gate){display:none}
 </style>
 </head>
-<body>
+<body class="locked">
+<div id="gate"><form id="gateForm">
+  <h2>World <span style="color:var(--accent)">TV</span></h2>
+  <label for="pw">Enter password</label>
+  <input id="pw" type="password" inputmode="numeric" autocomplete="current-password" autofocus>
+  <button type="submit">Enter</button>
+  <div id="gateMsg" role="alert"></div>
+</form></div>
 
 <section id="stage" aria-label="Player">
   <div class="wrap">
@@ -119,6 +133,22 @@ footer a{color:var(--muted)}
   function saveFavs(){ try { localStorage.setItem('worldtv.favs', JSON.stringify([...favs])); } catch (e) {} }
   function keyOf(ch){ return ch[0] + '|' + ch[1]; }
 
+  var PASS_HASH = '9af15b336e6a9619928537df30b2e6a2376569fcf9d7e773eccede65606529a0'; // SHA-256 of the site password
+  function sha(t){ return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function(b){
+    return Array.from(new Uint8Array(b)).map(function(x){ return x.toString(16).padStart(2,'0'); }).join(''); }); }
+  function unlock(){ document.body.classList.remove('locked'); $('gate').remove(); start(); }
+  var saved = ''; try { saved = localStorage.getItem('worldtv.key') || ''; } catch (e) {}
+  if (saved === PASS_HASH) unlock();
+  else $('gateForm').onsubmit = function(e){
+    e.preventDefault();
+    sha($('pw').value).then(function(h){
+      if (h !== PASS_HASH) { $('gateMsg').textContent = 'Wrong password.'; $('pw').value = ''; $('pw').focus(); return; }
+      try { localStorage.setItem('worldtv.key', h); } catch (e) {}
+      unlock();
+    });
+  };
+
+  function start(){
   fetch('data/channels.json').then(function(r){
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
@@ -138,6 +168,7 @@ footer a{color:var(--muted)}
   }).catch(function(err){
     $('stamp').textContent = 'Could not load the channel list (' + err.message + ').';
   });
+  }
 
   function apply(){
     var q = $('q').value.trim().toLowerCase(), co = $('country').value, ca = $('category').value;

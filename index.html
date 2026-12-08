@@ -15,7 +15,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);
   font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .wrap{max-width:1100px;margin:0 auto;padding:0 12px}
 .brand{display:flex;align-items:baseline;gap:10px;padding:12px 0 8px}
@@ -31,20 +31,25 @@ video{display:block;width:100%;max-height:56vh;aspect-ratio:16/9;background:#000
 .now b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .now .msg{color:var(--muted);font-size:13px;order:5;flex-basis:100%}
 .now .msg.bad{color:var(--bad)}
-.now button{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
+.now .msg small{display:block;color:var(--muted);margin-top:2px}
+.btn,.now button{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#1a1206;font-weight:600}
+.btn.danger{color:var(--bad)}
 
 .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 0 10px}
 .filters input{grid-column:1/-1}
-.filters input,.filters select{width:100%;background:var(--panel);border:1px solid var(--line);
-  border-radius:10px;padding:10px 12px;min-height:44px}
-.filters input:focus,.filters select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.tabs{display:flex;gap:8px;padding-bottom:10px}
+.filters input,.filters select,.field input,.field select,.field textarea{width:100%;background:var(--panel);
+  border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tabs{display:flex;gap:8px;padding-bottom:10px;overflow-x:auto}
 .tabs button{flex:0 0 auto;background:var(--panel);border:1px solid var(--line);border-radius:999px;
   padding:6px 14px;cursor:pointer;color:var(--muted)}
 .tabs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#1a1206;font-weight:600}
-.count{margin-left:auto;align-self:center;color:var(--muted);font-size:13px}
+.count{margin-left:auto;align-self:center;color:var(--muted);font-size:13px;white-space:nowrap}
 
 main{padding:12px 0 40px}
+#tools{display:none;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#tools.on{display:flex}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .card{position:relative;display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--panel);
   border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;min-height:112px}
@@ -56,14 +61,33 @@ main{padding:12px 0 40px}
   font-style:normal;font-weight:700;color:var(--accent)}
 .card .name{font-weight:600;line-height:1.25;overflow-wrap:anywhere}
 .card .meta{color:var(--muted);font-size:12px;margin-top:auto}
-.fav{position:absolute;top:6px;right:6px;background:none;border:0;font-size:18px;line-height:1;
-  padding:6px;cursor:pointer;color:var(--muted)}
-.fav.on{color:var(--accent)}
+.badge{display:inline-block;border:1px solid var(--bad);color:var(--bad);border-radius:5px;padding:0 4px;font-size:11px;margin-right:4px}
+.corner{position:absolute;top:6px;right:6px;display:flex}
+.corner button{background:none;border:0;font-size:18px;line-height:1;padding:6px;cursor:pointer;color:var(--muted)}
+.corner .fav.on{color:var(--accent)}
 #more{display:none;margin:16px auto 0;background:var(--panel2);border:1px solid var(--line);
   border-radius:10px;padding:10px 18px;cursor:pointer}
 .empty{color:var(--muted);padding:30px 0;text-align:center}
 footer{color:var(--muted);font-size:12px;padding:0 0 30px}
 footer a{color:var(--muted)}
+
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;
+  width:min(460px,calc(100vw - 24px));padding:16px;max-height:90vh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h3{margin:0 0 10px;font-size:18px}
+dialog p{margin:0 0 10px;color:var(--muted);font-size:13px}
+.field{display:grid;gap:4px;margin-bottom:10px}
+.field label{font-size:13px;color:var(--muted)}
+.field textarea{min-height:90px;resize:vertical;font-family:ui-monospace,monospace;font-size:12px}
+.check{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.check input{width:20px;height:20px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:6px}
+.note{font-size:13px;min-height:18px;color:var(--bad);margin:0 0 6px}
+.note.ok{color:var(--accent)}
+.srcs{list-style:none;padding:0;margin:0 0 10px}
+.srcs li{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.srcs li span{flex:1;min-width:0;overflow-wrap:anywhere}
+
 #gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:20px}
 #gate form{width:100%;max-width:320px;display:grid;gap:12px;text-align:center}
 #gate h2{margin:0;font-size:22px}
@@ -87,9 +111,9 @@ body.locked>:not(#gate){display:none}
     <video id="video" controls playsinline autoplay></video>
     <div class="now">
       <b id="nowName"></b>
-      <span class="msg" id="nowMsg"></span>
       <button id="nextSrc" hidden>Try other source</button>
       <button id="closeBtn" aria-label="Close player">✕</button>
+      <span class="msg" id="nowMsg" role="status"></span>
     </div>
   </div>
 </section>
@@ -103,86 +127,209 @@ body.locked>:not(#gate){display:none}
       <select id="category" aria-label="Category"><option value="">All categories</option></select>
     </div>
     <div class="tabs">
-      <button id="tabAll" aria-pressed="true">All</button>
-      <button id="tabFav" aria-pressed="false">★ Favourites</button>
+      <button data-tab="all" aria-pressed="true">All</button>
+      <button data-tab="fav" aria-pressed="false">★ Favourites</button>
+      <button data-tab="mine" aria-pressed="false">My channels</button>
+      <button data-tab="adult" aria-pressed="false">18+</button>
       <span class="count" id="count"></span>
     </div>
   </div>
 </header>
 
 <main class="wrap">
+  <div id="tools">
+    <button class="btn primary" id="addBtn">+ Add channel</button>
+    <button class="btn" id="importBtn">Import playlist</button>
+    <button class="btn" id="manageBtn">Manage</button>
+    <button class="btn" id="lockBtn" hidden>Lock 18+</button>
+  </div>
   <div id="grid"></div>
   <div class="empty" id="empty" hidden>No channels match.</div>
   <button id="more">Show more</button>
 </main>
 
 <footer class="wrap">
-  Channel links come from the public <a href="https://github.com/iptv-org/iptv" rel="noopener">iptv-org</a> index
-  of freely available streams. This site hosts no video. Some channels are offline or only work in their own country.
+  The built-in list comes from the public <a href="https://github.com/iptv-org/iptv" rel="noopener">iptv-org</a> index
+  of freely available streams. This site hosts no video. Channels you add under My channels are saved only in this browser;
+  add only sources you are entitled to watch.
 </footer>
+
+<dialog id="dlgEdit"><form method="dialog" id="editForm">
+  <h3 id="editTitle">Add channel</h3>
+  <p>Use a stream link you are entitled to watch, for example one from a provider you subscribe to. It is saved only in this browser.</p>
+  <div class="field"><label for="eName">Name</label><input id="eName" required maxlength="80"></div>
+  <div class="field"><label for="eUrl">Stream link (https, usually ends in .m3u8)</label><input id="eUrl" type="url" required placeholder="https://"></div>
+  <div class="field"><label for="eCat">Category</label><input id="eCat" list="catList" maxlength="40" placeholder="e.g. Sports"><datalist id="catList"></datalist></div>
+  <div class="field"><label for="eLogo">Logo link (optional)</label><input id="eLogo" type="url" placeholder="https://"></div>
+  <label class="check"><input type="checkbox" id="eAdult"> 18+ channel (shown only in the locked 18+ tab)</label>
+  <div class="note" id="editNote"></div>
+  <div class="row">
+    <button type="button" class="btn danger" id="eDelete" hidden>Delete</button>
+    <button type="button" class="btn" data-close>Cancel</button>
+    <button type="submit" class="btn primary">Save</button>
+  </div>
+</form></dialog>
+
+<dialog id="dlgImport"><form method="dialog" id="importForm">
+  <h3>Import playlist</h3>
+  <p>Paste the M3U playlist link your TV provider gives you, or paste the playlist text itself. Provider links usually contain your login, so they are kept only in this browser.</p>
+  <div class="field"><label for="iName">Playlist name</label><input id="iName" required maxlength="40" placeholder="e.g. My provider"></div>
+  <div class="field"><label for="iUrl">Playlist link</label><input id="iUrl" type="url" placeholder="https://"></div>
+  <div class="field"><label for="iText">…or playlist text</label><textarea id="iText" placeholder="#EXTM3U"></textarea></div>
+  <label class="check"><input type="checkbox" id="iAdult"> Mark every channel in this playlist as 18+</label>
+  <div class="note" id="importNote"></div>
+  <div class="row">
+    <button type="button" class="btn" data-close>Cancel</button>
+    <button type="submit" class="btn primary">Import</button>
+  </div>
+</form></dialog>
+
+<dialog id="dlgManage">
+  <h3>Manage my channels</h3>
+  <ul class="srcs" id="srcList"></ul>
+  <div class="note" id="manageNote"></div>
+  <div class="row">
+    <button class="btn" id="backupBtn">Save backup file</button>
+    <button class="btn" id="restoreBtn">Restore backup</button>
+    <button class="btn" id="pinBtn">Change 18+ PIN</button>
+    <button class="btn primary" data-close>Done</button>
+  </div>
+  <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+</dialog>
+
+<dialog id="dlgAge"><form method="dialog" id="ageForm">
+  <h3 id="ageTitle">18+ area</h3>
+  <p id="ageText">This area is for adults only. It shows only channels you added yourself and marked 18+.</p>
+  <label class="check" id="ageCheckRow"><input type="checkbox" id="ageOk"> I confirm I am 18 or older</label>
+  <div class="field"><label for="agePin" id="agePinLabel">PIN</label><input id="agePin" type="password" inputmode="numeric" autocomplete="off" required></div>
+  <div class="field" id="ageNewRow" hidden><label for="ageNew">New PIN (4 or more characters)</label><input id="ageNew" type="password" inputmode="numeric" autocomplete="off" minlength="4"></div>
+  <div class="note" id="ageNote"></div>
+  <div class="row">
+    <button type="button" class="btn" data-close>Cancel</button>
+    <button type="submit" class="btn primary" id="ageGo">Enter</button>
+  </div>
+</form></dialog>
 
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var PAGE = 120;
   var all = [], view = [], shown = 0, countryName = {}, flag = {}, catName = {};
-  var favOnly = false, favs = new Set(), hls = null, current = null, srcIndex = 0, timer = null;
+  var tab = 'all', favs = new Set(), hls = null, current = null, srcIndex = 0, timer = null;
+  var custom = [], repoExtra = [], adultOpen = false, editing = null;
   var secure = location.protocol === 'https:';
+  var DEFAULT_HASH = '9af15b336e6a9619928537df30b2e6a2376569fcf9d7e773eccede65606529a0'; // SHA-256 of 0000
 
-  try { favs = new Set(JSON.parse(localStorage.getItem('worldtv.favs') || '[]')); } catch (e) {}
-  function saveFavs(){ try { localStorage.setItem('worldtv.favs', JSON.stringify([...favs])); } catch (e) {} }
-  function keyOf(ch){ return ch[0] + '|' + ch[1]; }
-
-  var PASS_HASH = '9af15b336e6a9619928537df30b2e6a2376569fcf9d7e773eccede65606529a0'; // SHA-256 of the site password
+  /* ---------- storage ---------- */
+  function get(k, d){ try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  favs = new Set(get('worldtv.favs', []));
+  custom = get('worldtv.custom', []);
+  function saveCustom(){ return set('worldtv.custom', custom); }
   function sha(t){ return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function(b){
     return Array.from(new Uint8Array(b)).map(function(x){ return x.toString(16).padStart(2,'0'); }).join(''); }); }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+  /* ---------- site password ---------- */
   function unlock(){ document.body.classList.remove('locked'); $('gate').remove(); start(); }
-  var saved = ''; try { saved = localStorage.getItem('worldtv.key') || ''; } catch (e) {}
-  if (saved === PASS_HASH) unlock();
+  if (get('worldtv.key', '') === DEFAULT_HASH) unlock();
   else $('gateForm').onsubmit = function(e){
     e.preventDefault();
     sha($('pw').value).then(function(h){
-      if (h !== PASS_HASH) { $('gateMsg').textContent = 'Wrong password.'; $('pw').value = ''; $('pw').focus(); return; }
-      try { localStorage.setItem('worldtv.key', h); } catch (e) {}
-      unlock();
+      if (h !== DEFAULT_HASH) { $('gateMsg').textContent = 'Wrong password.'; $('pw').value = ''; $('pw').focus(); return; }
+      set('worldtv.key', h); unlock();
     });
   };
 
+  /* ---------- data ---------- */
+  // Built-in channel shape: [name, country, [categories], logo, [[url, quality]]]
+  function fromCustom(c, readOnly){
+    var ch = [c.name, '', [], c.logo || '', [[c.url, '']]];
+    ch.k = c.name.toLowerCase(); ch.custom = true; ch.id = c.id; ch.cat = c.category || '';
+    ch.adult = !!c.adult; ch.src = c.source || 'Added by hand'; ch.readOnly = !!readOnly; ch.raw = c;
+    return ch;
+  }
+  function mine(){ return custom.map(function(c){ return fromCustom(c, false); }).concat(repoExtra); }
+  function keyOf(ch){ return ch.custom ? 'c:' + ch.id : ch[0] + '|' + ch[1]; }
+
   function start(){
-  fetch('data/channels.json').then(function(r){
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    return r.json();
-  }).then(function(d){
-    d.countries.forEach(function(c){
-      countryName[c[0]] = c[1]; flag[c[0]] = c[2];
-      $('country').add(new Option(c[2] + ' ' + c[1], c[0]));
+    fetch('data/channels.json').then(function(r){
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function(d){
+      d.countries.forEach(function(c){
+        countryName[c[0]] = c[1]; flag[c[0]] = c[2];
+        $('country').add(new Option(c[2] + ' ' + c[1], c[0]));
+      });
+      d.categories.forEach(function(c){ catName[c[0]] = c[1]; });
+      all = d.channels;
+      all.forEach(function(ch){ ch.k = ch[0].toLowerCase(); });
+      $('stamp').textContent = all.length.toLocaleString() + ' channels · updated ' + d.updated;
+      fillCats(); apply();
+    }).catch(function(err){
+      $('stamp').textContent = 'Could not load the built-in list (' + err.message + ').';
+      fillCats(); apply();
     });
-    d.categories.forEach(function(c){
-      catName[c[0]] = c[1];
-      $('category').add(new Option(c[1], c[0]));
-    });
-    all = d.channels;
-    all.forEach(function(ch){ ch.k = ch[0].toLowerCase(); });
-    $('stamp').textContent = all.length.toLocaleString() + ' channels · updated ' + d.updated;
-    apply();
-  }).catch(function(err){
-    $('stamp').textContent = 'Could not load the channel list (' + err.message + ').';
-  });
+    // Optional list kept in the repository: data/my-channels.json
+    fetch('data/my-channels.json').then(function(r){ return r.ok ? r.json() : []; }).then(function(list){
+      if (!Array.isArray(list)) return;
+      repoExtra = list.filter(function(c){ return c && c.name && c.url; }).map(function(c, i){
+        return fromCustom({ id: 'repo' + i, name: String(c.name), url: String(c.url), category: c.category || '',
+          logo: c.logo || '', adult: !!c.adult, source: 'Repository file' }, true);
+      });
+      fillCats(); apply();
+    }).catch(function(){});
+  }
+
+  function fillCats(){
+    var sel = $('category'), keep = sel.value;
+    sel.length = 1;
+    Object.keys(catName).forEach(function(id){ sel.add(new Option(catName[id], id)); });
+    var cats = {};
+    mine().forEach(function(ch){ if (ch.cat && (!ch.adult || adultOpen)) cats[ch.cat] = 1; });
+    var names = Object.keys(cats).sort();
+    if (names.length) {
+      var og = document.createElement('optgroup'); og.label = 'My categories';
+      names.forEach(function(n){ og.appendChild(new Option(n, 'my:' + n)); });
+      sel.appendChild(og);
+    }
+    $('catList').textContent = '';
+    names.forEach(function(n){ var o = document.createElement('option'); o.value = n; $('catList').appendChild(o); });
+    sel.value = keep; if (sel.value !== keep) sel.value = '';
+  }
+
+  /* ---------- list ---------- */
+  function pool(){
+    var m = mine();
+    if (tab === 'adult') return adultOpen ? m.filter(function(c){ return c.adult; }) : [];
+    var safe = m.filter(function(c){ return !c.adult; });   // 18+ never leaves its own tab
+    if (tab === 'mine') return safe;
+    return safe.concat(all);
   }
 
   function apply(){
     var q = $('q').value.trim().toLowerCase(), co = $('country').value, ca = $('category').value;
-    view = all.filter(function(ch){
-      if (favOnly && !favs.has(keyOf(ch))) return false;
+    view = pool().filter(function(ch){
+      if (tab === 'fav' && !favs.has(keyOf(ch))) return false;
       if (co && ch[1] !== co) return false;
-      if (ca && ch[2].indexOf(ca) < 0) return false;
+      if (ca) {
+        if (ca.indexOf('my:') === 0) { if (!ch.custom || ch.cat !== ca.slice(3)) return false; }
+        else if (ch[2].indexOf(ca) < 0) return false;
+      }
       if (q && ch.k.indexOf(q) < 0) return false;
       return true;
     });
     $('grid').textContent = ''; shown = 0;
     $('count').textContent = view.length.toLocaleString() + ' shown';
+    $('tools').classList.toggle('on', tab === 'mine' || (tab === 'adult' && adultOpen));
+    $('lockBtn').hidden = !(tab === 'adult' && adultOpen);
     $('empty').hidden = view.length > 0;
-    $('empty').textContent = favOnly && !favs.size ? 'Tap ☆ on a channel to save it here.' : 'No channels match.';
+    $('empty').textContent =
+      tab === 'fav' && !favs.size ? 'Tap ☆ on a channel to save it here.' :
+      tab === 'mine' && !mine().length ? 'Nothing here yet. Add a channel or import a playlist from your provider.' :
+      tab === 'adult' && !adultOpen ? 'Locked. Tap the 18+ tab to unlock.' :
+      tab === 'adult' ? 'No 18+ channels added. Add a channel and tick "18+ channel", or import a playlist marked 18+.' :
+      'No channels match.';
     more();
   }
 
@@ -196,29 +343,42 @@ body.locked>:not(#gate){display:none}
 
   function card(ch){
     var el = document.createElement('div');
-    el.className = 'card' + (current === ch ? ' playing' : '');
+    el.className = 'card' + (current && keyOf(current) === keyOf(ch) ? ' playing' : '');
     el.tabIndex = 0; el.setAttribute('role', 'button');
     var logo = document.createElement('div'); logo.className = 'logo';
     function letter(){ var i = document.createElement('i'); i.textContent = ch[0].charAt(0).toUpperCase(); logo.textContent = ''; logo.appendChild(i); }
-    if (ch[3]) {
+    if (ch[3] && /^https:\/\//.test(ch[3])) {
       var img = new Image(); img.loading = 'lazy'; img.alt = ''; img.referrerPolicy = 'no-referrer';
       img.onerror = letter; img.src = ch[3]; logo.appendChild(img);
     } else letter();
     var name = document.createElement('div'); name.className = 'name'; name.textContent = ch[0];
     var meta = document.createElement('div'); meta.className = 'meta';
+    if (ch.adult) { var b = document.createElement('span'); b.className = 'badge'; b.textContent = '18+'; meta.appendChild(b); }
     var bits = [];
-    if (ch[1]) bits.push((flag[ch[1]] || '') + ' ' + (countryName[ch[1]] || ch[1]));
-    if (ch[2].length) bits.push(catName[ch[2][0]] || ch[2][0]);
-    if (ch[4][0][1]) bits.push(ch[4][0][1]);
-    meta.textContent = bits.join(' · ');
-    var fav = document.createElement('button'); fav.className = 'fav';
-    function paint(){ var on = favs.has(keyOf(ch)); fav.classList.toggle('on', on); fav.textContent = on ? '★' : '☆';
-      fav.setAttribute('aria-label', (on ? 'Remove from' : 'Add to') + ' favourites'); }
-    paint();
-    fav.onclick = function(e){ e.stopPropagation(); var k = keyOf(ch); favs.has(k) ? favs.delete(k) : favs.add(k); saveFavs(); paint(); };
-    el.append(logo, name, meta, fav);
+    if (ch.custom) { bits.push(ch.cat || 'My channels'); bits.push(ch.src); }
+    else {
+      if (ch[1]) bits.push((flag[ch[1]] || '') + ' ' + (countryName[ch[1]] || ch[1]));
+      if (ch[2].length) bits.push(catName[ch[2][0]] || ch[2][0]);
+      if (ch[4][0][1]) bits.push(ch[4][0][1]);
+    }
+    meta.appendChild(document.createTextNode(bits.join(' · ')));
+    var corner = document.createElement('div'); corner.className = 'corner';
+    if (ch.custom && !ch.readOnly) {
+      var ed = document.createElement('button'); ed.textContent = '✎'; ed.setAttribute('aria-label', 'Edit ' + ch[0]);
+      ed.onclick = function(e){ e.stopPropagation(); openEdit(ch.raw); };
+      corner.appendChild(ed);
+    }
+    if (!ch.adult) {
+      var fav = document.createElement('button'); fav.className = 'fav';
+      var paint = function(){ var on = favs.has(keyOf(ch)); fav.classList.toggle('on', on); fav.textContent = on ? '★' : '☆';
+        fav.setAttribute('aria-label', (on ? 'Remove from' : 'Add to') + ' favourites'); };
+      paint();
+      fav.onclick = function(e){ e.stopPropagation(); var k = keyOf(ch); favs.has(k) ? favs.delete(k) : favs.add(k); set('worldtv.favs', [...favs]); paint(); };
+      corner.appendChild(fav);
+    }
+    el.append(logo, name, meta, corner);
     el.onclick = function(){ play(ch, 0); mark(el); };
-    el.onkeydown = function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } };
+    el.onkeydown = function(e){ if (e.target === el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); el.click(); } };
     return el;
   }
 
@@ -227,20 +387,52 @@ body.locked>:not(#gate){display:none}
     el.classList.add('playing');
   }
 
-  function say(text, bad){ $('nowMsg').textContent = text; $('nowMsg').className = 'msg' + (bad ? ' bad' : ''); }
+  /* ---------- player and error explanations ---------- */
+  function say(text, bad, help){
+    var m = $('nowMsg'); m.textContent = text; m.className = 'msg' + (bad ? ' bad' : '');
+    if (help) { var s = document.createElement('small'); s.textContent = help; m.appendChild(s); }
+  }
+
+  // Turns a playback failure into [what happened, what you can do]
+  function explain(data){
+    var d = data || {}, det = String(d.details || ''), code = d.response && d.response.code;
+    if (d.insecure) return ['Blocked: this is an http:// link and the site runs on https://, so the browser refuses to load it.',
+      'Ask the provider for an https:// link, or open the link in a player app such as VLC.'];
+    if (/keySystem|KeySystem/.test(det) || d.drm) return ['This stream is DRM-protected (encrypted with a licence system).',
+      'It can only be played in the provider\'s own app or website, signed in with your account.'];
+    if (code === 401 || code === 403) return ['The server refused access (HTTP ' + code + ').',
+      'Usual causes: the channel is locked to another country, or it needs a login or a fresh link from your provider.'];
+    if (code === 404 || code === 410) return ['The stream link no longer exists (HTTP ' + code + ').',
+      'The channel moved or closed. Get an updated link from the provider.'];
+    if (code >= 500) return ['The channel\'s server is having problems (HTTP ' + code + ').', 'Try again later.'];
+    if (det === 'manifestLoadTimeOut' || d.timeout) return ['The stream did not answer within 15 seconds.',
+      'It may be offline or very slow from your location. Try again later.'];
+    if (det === 'manifestLoadError') return ['The browser could not reach the stream.',
+      'Either it is offline, or its server does not allow playback inside other websites (a CORS block). Such links often still work in a player app like VLC.'];
+    if (det === 'manifestParsingError') return ['The link did not return a valid video playlist.',
+      'Check the link is a direct stream link (usually ending in .m3u8), not a web page.'];
+    if (/Codec|codec|bufferAdd/.test(det)) return ['This browser cannot decode the stream\'s video or audio format.',
+      'Try another browser, or open the link in a player app.'];
+    if (/^frag|^level|^key/.test(det)) return ['The stream started but its video pieces failed to load (' + det + ').',
+      'The channel is unstable or blocking this site. Try again or use the other source.'];
+    if (d.media) return ['The browser could not open this stream.',
+      'It may be offline, locked to another country, or in a format this browser cannot play.'];
+    return ['This channel is not responding right now.', 'Try again later.'];
+  }
 
   function stop(){
     clearTimeout(timer);
     if (hls) { hls.destroy(); hls = null; }
-    var v = $('video'); v.pause(); v.removeAttribute('src'); v.load();
+    var v = $('video'); v.onerror = null; v.pause(); v.removeAttribute('src'); v.load();
   }
 
-  function fail(reason){
+  function fail(data){
     clearTimeout(timer);
     if (!current) return;
     if (srcIndex + 1 < current[4].length) { play(current, srcIndex + 1); return; }
     stop();
-    say(reason || 'This channel is not responding right now.', true);
+    var ex = explain(data);
+    say(ex[0], true, ex[1]);
   }
 
   function play(ch, i){
@@ -253,35 +445,214 @@ body.locked>:not(#gate){display:none}
     say('Connecting…' + (ch[4].length > 1 ? ' (source ' + (i + 1) + ' of ' + ch[4].length + ')' : ''));
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    if (secure && url.indexOf('http://') === 0) {
-      return fail('This channel uses an old insecure link that browsers block on secure pages.');
-    }
-    timer = setTimeout(function(){ fail(); }, 15000);
+    if (secure && url.indexOf('http://') === 0) return fail({ insecure: true });
+    timer = setTimeout(function(){ fail({ timeout: true }); }, 15000);
     v.onplaying = function(){ clearTimeout(timer); say('Live'); };
-    v.onerror = function(){ fail(); };
+    v.onerror = function(){ fail({ media: true }); };
 
-    var isHls = /\.m3u8?(\?|$)/i.test(url) || !/\.(mp4|webm|ogg|mpd)(\?|$)/i.test(url);
+    var isHls = /\.m3u8?(\?|$)/i.test(url) || !/\.(mp4|webm|ogg)(\?|$)/i.test(url);
     if (isHls && window.Hls && Hls.isSupported()) {
       hls = new Hls({ enableWorker: true, lowLatencyMode: false });
       hls.on(Hls.Events.ERROR, function(_, data){
         if (!data.fatal) return;
         if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !hls._recovered) { hls._recovered = true; hls.recoverMediaError(); return; }
-        fail();
+        fail(data);
+      });
+      hls.on(Hls.Events.MANIFEST_PARSED, function(_, data){
+        var drm = (data.sessionKeys && data.sessionKeys.length) || false;
+        if (drm) { fail({ drm: true }); return; }
+        v.play().catch(function(){});
       });
       hls.loadSource(url); hls.attachMedia(v);
-      hls.on(Hls.Events.MANIFEST_PARSED, function(){ v.play().catch(function(){}); });
     } else {
       v.src = url; v.play().catch(function(){});
     }
   }
 
+  /* ---------- dialogs ---------- */
+  document.querySelectorAll('dialog [data-close]').forEach(function(b){
+    b.onclick = function(){ b.closest('dialog').close(); };
+  });
+
+  function openEdit(raw){
+    editing = raw || null;
+    $('editTitle').textContent = raw ? 'Edit channel' : 'Add channel';
+    $('eName').value = raw ? raw.name : ''; $('eUrl').value = raw ? raw.url : '';
+    $('eCat').value = raw ? (raw.category || '') : ''; $('eLogo').value = raw ? (raw.logo || '') : '';
+    $('eAdult').checked = raw ? !!raw.adult : tab === 'adult';
+    $('eDelete').hidden = !raw; $('eDelete').textContent = 'Delete'; $('eDelete').dataset.sure = '';
+    $('editNote').textContent = '';
+    $('dlgEdit').showModal();
+  }
+  $('addBtn').onclick = function(){ openEdit(null); };
+
+  $('editForm').onsubmit = function(e){
+    var url = $('eUrl').value.trim();
+    if (!/^https?:\/\//i.test(url)) { e.preventDefault(); $('editNote').textContent = 'The link must start with https:// or http://'; return; }
+    var rec = editing || { id: uid(), source: 'Added by hand' };
+    rec.name = $('eName').value.trim(); rec.url = url; rec.category = $('eCat').value.trim();
+    rec.logo = $('eLogo').value.trim(); rec.adult = $('eAdult').checked;
+    if (!editing) custom.push(rec);
+    if (!saveCustom()) { e.preventDefault(); $('editNote').textContent = 'Could not save: this browser\'s storage is full or switched off.'; return; }
+    fillCats(); apply();
+  };
+  $('eDelete').onclick = function(){
+    if (!this.dataset.sure) { this.dataset.sure = '1'; this.textContent = 'Tap again to delete'; return; }
+    custom = custom.filter(function(c){ return c !== editing; });
+    favs.delete('c:' + editing.id); set('worldtv.favs', [...favs]);
+    saveCustom(); $('dlgEdit').close(); fillCats(); apply();
+  };
+
+  /* M3U import */
+  function parseM3U(text){
+    var out = [], info = null;
+    text.split(/\r?\n/).forEach(function(line){
+      line = line.trim();
+      if (!line) return;
+      if (line.indexOf('#EXTINF') === 0) {
+        var attr = function(k){ var m = line.match(new RegExp(k + '="([^"]*)"')); return m ? m[1] : ''; };
+        var comma = line.lastIndexOf(',');
+        info = { name: comma >= 0 ? line.slice(comma + 1).trim() : '', logo: attr('tvg-logo'), category: attr('group-title') };
+        if (!info.name) info.name = attr('tvg-name');
+      } else if (line.charAt(0) !== '#' && /^https?:\/\//i.test(line)) {
+        out.push({ name: (info && info.name) || 'Channel ' + (out.length + 1), url: line,
+          logo: (info && info.logo) || '', category: (info && info.category) || '' });
+        info = null;
+      }
+    });
+    return out;
+  }
+
+  $('importBtn').onclick = function(){
+    $('importForm').reset(); $('iAdult').checked = tab === 'adult';
+    $('importNote').textContent = ''; $('importNote').className = 'note';
+    $('dlgImport').showModal();
+  };
+  $('importForm').onsubmit = function(e){
+    e.preventDefault();
+    var note = $('importNote'), name = $('iName').value.trim(), url = $('iUrl').value.trim(), text = $('iText').value;
+    var allAdult = $('iAdult').checked;
+    note.className = 'note';
+    function finish(body){
+      var items = parseM3U(body);
+      if (!items.length) { note.textContent = 'No channels found. A playlist starts with #EXTM3U and lists one stream link per channel.'; return; }
+      if (items.length > 5000) items = items.slice(0, 5000);
+      items.forEach(function(it){
+        custom.push({ id: uid(), name: it.name.slice(0, 80), url: it.url, category: it.category.slice(0, 40), logo: it.logo,
+          adult: allAdult || /\b(adult|xxx|18\+)/i.test(it.category), source: name });
+      });
+      if (!saveCustom()) {
+        custom = custom.filter(function(c){ return c.source !== name; }); saveCustom();
+        note.textContent = 'This playlist is too big for the browser\'s storage. Import a smaller one.'; return;
+      }
+      $('dlgImport').close(); fillCats(); apply();
+    }
+    if (text.trim()) return finish(text);
+    if (!/^https?:\/\//i.test(url)) { note.textContent = 'Enter a playlist link or paste the playlist text.'; return; }
+    if (secure && /^http:\/\//i.test(url)) { note.textContent = 'This is an http:// link, which the browser blocks on this https:// site. Open the link yourself, copy everything, and paste it into the text box.'; return; }
+    note.className = 'note ok'; note.textContent = 'Fetching playlist…';
+    fetch(url).then(function(r){
+      if (!r.ok) throw new Error('the server answered HTTP ' + r.status + (r.status === 401 || r.status === 403 ? ' (login refused or expired)' : ''));
+      return r.text();
+    }).then(function(body){ note.className = 'note'; finish(body); }).catch(function(err){
+      note.className = 'note';
+      note.textContent = /HTTP/.test(err.message) ? 'Could not fetch the playlist: ' + err.message + '.'
+        : 'The browser could not fetch that link (the provider does not allow websites to read it). Open the link yourself, copy everything, and paste it into the text box.';
+    });
+  };
+
+  /* Manage, backup, restore */
+  function drawSources(){
+    var ul = $('srcList'); ul.textContent = '';
+    var by = {};
+    custom.forEach(function(c){ var s = c.source || 'Added by hand'; by[s] = (by[s] || 0) + 1; });
+    var names = Object.keys(by);
+    if (!names.length) { var li = document.createElement('li'); li.textContent = 'You have not added any channels.'; ul.appendChild(li); }
+    names.forEach(function(s){
+      var li = document.createElement('li'), sp = document.createElement('span'), b = document.createElement('button');
+      sp.textContent = s + ' · ' + by[s] + ' channel' + (by[s] === 1 ? '' : 's');
+      b.className = 'btn danger'; b.textContent = 'Remove';
+      b.onclick = function(){
+        if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Tap again'; return; }
+        custom = custom.filter(function(c){ return (c.source || 'Added by hand') !== s; });
+        saveCustom(); drawSources(); fillCats(); apply();
+      };
+      li.append(sp, b); ul.appendChild(li);
+    });
+    if (repoExtra.length) { var r = document.createElement('li'); r.textContent = 'Repository file · ' + repoExtra.length + ' (edit data/my-channels.json on GitHub)'; ul.appendChild(r); }
+  }
+  $('manageBtn').onclick = function(){ $('manageNote').textContent = ''; drawSources(); $('dlgManage').showModal(); };
+  $('backupBtn').onclick = function(){
+    var blob = new Blob([JSON.stringify({ worldtv: 1, channels: custom }, null, 1)], { type: 'application/json' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'world-tv-my-channels.json';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  };
+  $('restoreBtn').onclick = function(){ $('restoreFile').click(); };
+  $('restoreFile').onchange = function(){
+    var f = this.files[0], note = $('manageNote'); this.value = '';
+    if (!f) return;
+    f.text().then(function(t){
+      var d = JSON.parse(t), list = Array.isArray(d) ? d : d.channels;
+      if (!Array.isArray(list)) throw new Error('bad');
+      var have = new Set(custom.map(function(c){ return c.url; })), n = 0;
+      list.forEach(function(c){
+        if (!c || !c.name || !/^https?:\/\//i.test(c.url || '') || have.has(c.url)) return;
+        custom.push({ id: uid(), name: String(c.name).slice(0, 80), url: c.url, category: String(c.category || '').slice(0, 40),
+          logo: c.logo || '', adult: !!c.adult, source: c.source || 'Restored' }); have.add(c.url); n++;
+      });
+      saveCustom(); drawSources(); fillCats(); apply();
+      note.className = 'note ok'; note.textContent = n + ' channel' + (n === 1 ? '' : 's') + ' restored.';
+    }).catch(function(){ note.className = 'note'; note.textContent = 'That file is not a World TV backup.'; });
+  };
+
+  /* 18+ lock */
+  var ageMode = 'enter';
+  function openAge(mode){
+    ageMode = mode; $('ageForm').reset(); $('ageNote').textContent = '';
+    var change = mode === 'change';
+    $('ageTitle').textContent = change ? 'Change 18+ PIN' : '18+ area';
+    $('ageText').hidden = change; $('ageCheckRow').hidden = change;
+    $('agePinLabel').textContent = change ? 'Current PIN' : 'PIN';
+    $('ageNewRow').hidden = !change; $('ageNew').required = change;
+    $('ageGo').textContent = change ? 'Save' : 'Enter';
+    if (change) $('dlgManage').close();
+    $('dlgAge').showModal();
+  }
+  $('pinBtn').onclick = function(){ openAge('change'); };
+  $('ageForm').onsubmit = function(e){
+    e.preventDefault();
+    var note = $('ageNote');
+    if (ageMode === 'enter' && !$('ageOk').checked) { note.textContent = 'Please confirm you are 18 or older.'; return; }
+    sha($('agePin').value).then(function(h){
+      if (h !== get('worldtv.pin', DEFAULT_HASH)) { note.textContent = 'Wrong PIN.'; $('agePin').value = ''; return; }
+      if (ageMode === 'change') {
+        return sha($('ageNew').value).then(function(n){ set('worldtv.pin', n); $('dlgAge').close(); });
+      }
+      adultOpen = true; $('dlgAge').close(); setTab('adult');
+    });
+  };
+  $('lockBtn').onclick = function(){
+    adultOpen = false;
+    if (current && current.adult) $('closeBtn').click();
+    setTab('all');
+  };
+
+  /* ---------- controls ---------- */
+  function setTab(t){
+    tab = t;
+    document.querySelectorAll('.tabs button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.tab === t); });
+    fillCats(); apply();
+  }
+  document.querySelectorAll('.tabs button').forEach(function(b){
+    b.onclick = function(){
+      if (b.dataset.tab === 'adult' && !adultOpen) return openAge('enter');
+      setTab(b.dataset.tab);
+    };
+  });
   var deb;
   $('q').oninput = function(){ clearTimeout(deb); deb = setTimeout(apply, 150); };
   $('country').onchange = apply; $('category').onchange = apply;
   $('more').onclick = more;
-  $('tabAll').onclick = function(){ favOnly = false; tabs(); };
-  $('tabFav').onclick = function(){ favOnly = true; tabs(); };
-  function tabs(){ $('tabAll').setAttribute('aria-pressed', !favOnly); $('tabFav').setAttribute('aria-pressed', favOnly); apply(); }
   $('nextSrc').onclick = function(){ if (current) play(current, (srcIndex + 1) % current[4].length); };
   $('closeBtn').onclick = function(){ stop(); current = null; $('stage').classList.remove('on');
     var old = document.querySelector('.card.playing'); if (old) old.classList.remove('playing'); };

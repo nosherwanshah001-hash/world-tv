@@ -28,7 +28,11 @@ Open **My channels** on the site. Nothing there needs a code change.
   - With a stream link it plays on the site.
   - With only a provider page it shows an "Open provider site" button, for services you watch on their own site with your account.
   - With neither it is listed only, so you can keep a catalogue and fill in sources later.
-- **Import playlist**: paste the M3U link or text from a TV provider you subscribe to. Every channel in it is added under that playlist's name.
+- **Import**: give the link or pasted contents of an M3U playlist from a provider you subscribe to, or of a channel directory in JSON form. The format is detected automatically.
+  - Directory fields understood: `name`, `url` or `stream`, `website` or `site`, `country`, `category` or `categories`, `logo`, `access`, `is_nsfw`.
+  - You can limit an import to one country or category. One source can add up to 3,000 channels.
+  - Entries the source marks as adult are skipped unless you tick the box to include them, and then they go only to the locked 18+ tab.
+- **Check streams**: tests every stream link you added and labels it Working, Dead link, Access refused, Not reachable from a website, or Blocked http link. **Manage → Remove dead links** clears the dead ones.
 - **Manage**: remove a whole playlist, save a backup file, restore it on another device, change the 18+ PIN.
 - The pencil on a channel edits or deletes it.
 
@@ -47,7 +51,7 @@ This file is public. Never put a provider link with a login in it.
 
 ## 18+ tab
 
-Channels you mark as 18+ (or that arrive in a playlist group named Adult, XXX or 18+) appear only in the **18+** tab. It asks you to confirm you are an adult and enter a PIN (default `0000`, change it under Manage). They never show in All, Favourites, My channels or search. The lock closes again when the page is reloaded.
+Channels you mark as 18+ (or that an imported source marks as adult, if you chose to include them) appear only in the **18+** tab. It asks you to confirm you are an adult and enter a PIN (default `0000`, change it under Manage). They never show in All, Favourites, My channels or search. The lock closes again when the page is reloaded.
 
 The built-in list still leaves adult channels out. The 18+ tab holds only what you add yourself.
 

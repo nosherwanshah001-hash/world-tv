@@ -143,7 +143,8 @@ body.locked>:not(#gate){display:none}
 <main class="wrap">
   <div id="tools">
     <button class="btn primary" id="addBtn">+ Add channel</button>
-    <button class="btn" id="importBtn">Import playlist</button>
+    <button class="btn" id="importBtn">Import</button>
+    <button class="btn" id="checkBtn">Check streams</button>
     <button class="btn" id="manageBtn">Manage</button>
     <button class="btn" id="lockBtn" hidden>Lock 18+</button>
   </div>
@@ -166,7 +167,7 @@ body.locked>:not(#gate){display:none}
   <div class="field"><label for="eSite">Provider page (optional, opens in a new tab)</label><input id="eSite" type="url" placeholder="https://"></div>
   <div class="field"><label for="eAcc">Access</label><select id="eAcc">
     <option value="free">Free</option><option value="subscription">Subscription</option>
-    <option value="login">Login required</option><option value="unavailable">Currently unavailable</option></select></div>
+    <option value="login">Login required</option><option value="unavailable">Currently unavailable</option><option value="unknown">Not stated</option></select></div>
   <div class="field"><label for="eCat">Category</label><input id="eCat" list="catList" maxlength="40" placeholder="e.g. Sports"><datalist id="catList"></datalist></div>
   <div class="field"><label for="eLogo">Logo link (optional)</label><input id="eLogo" type="url" placeholder="https://"></div>
   <label class="check"><input type="checkbox" id="eAdult"> 18+ channel (shown only in the locked 18+ tab)</label>
@@ -179,14 +180,17 @@ body.locked>:not(#gate){display:none}
 </form></dialog>
 
 <dialog id="dlgImport"><form method="dialog" id="importForm">
-  <h3>Import playlist</h3>
-  <p>Paste the M3U playlist link your TV provider gives you, or paste the playlist text itself. Provider links usually contain your login, so they are kept only in this browser.</p>
-  <div class="field"><label for="iName">Playlist name</label><input id="iName" required maxlength="40" placeholder="e.g. My provider"></div>
-  <div class="field"><label for="iUrl">Playlist link</label><input id="iUrl" type="url" placeholder="https://"></div>
-  <div class="field"><label for="iText">…or playlist text</label><textarea id="iText" placeholder="#EXTM3U"></textarea></div>
+  <h3>Import channels</h3>
+  <p>Give the address of an M3U playlist from your provider, or of a channel directory in JSON form, or paste its contents. The format is detected automatically. Everything is kept only in this browser.</p>
+  <div class="field"><label for="iName">Name for this source</label><input id="iName" required maxlength="40" placeholder="e.g. My provider"></div>
+  <div class="field"><label for="iUrl">Link</label><input id="iUrl" type="url" placeholder="https://"></div>
+  <div class="field"><label for="iText">…or pasted contents</label><textarea id="iText" placeholder="#EXTM3U"></textarea></div>
   <div class="field"><label for="iAcc">Access for these channels</label><select id="iAcc">
-    <option value="subscription">Subscription</option><option value="free">Free</option><option value="login">Login required</option></select></div>
-  <label class="check"><input type="checkbox" id="iAdult"> Mark every channel in this playlist as 18+</label>
+    <option value="unknown">Not stated</option><option value="subscription">Subscription</option><option value="free">Free</option><option value="login">Login required</option></select></div>
+  <div class="field"><label for="iCountry">Only this country (2-letter code, optional)</label><input id="iCountry" maxlength="2" placeholder="e.g. PK"></div>
+  <div class="field"><label for="iCat">Only this category (optional)</label><input id="iCat" maxlength="40" placeholder="e.g. sports"></div>
+  <label class="check"><input type="checkbox" id="iNsfw"> Include entries the source marks as adult (they go to the locked 18+ tab)</label>
+  <label class="check"><input type="checkbox" id="iAdult"> Mark every channel from this source as 18+</label>
   <div class="note" id="importNote"></div>
   <div class="row">
     <button type="button" class="btn" data-close>Cancel</button>
@@ -201,6 +205,7 @@ body.locked>:not(#gate){display:none}
   <div class="row">
     <button class="btn" id="backupBtn">Save backup file</button>
     <button class="btn" id="restoreBtn">Restore backup</button>
+    <button class="btn danger" id="pruneBtn">Remove dead links</button>
     <button class="btn" id="pinBtn">Change 18+ PIN</button>
     <button class="btn primary" data-close>Done</button>
   </div>
@@ -228,7 +233,8 @@ body.locked>:not(#gate){display:none}
   var tab = 'all', favs = new Set(), hls = null, current = null, srcIndex = 0, timer = null;
   var custom = [], repoExtra = [], adultOpen = false, editing = null;
   var secure = location.protocol === 'https:';
-  var ACCESS = { free: 'Free', subscription: 'Subscription', login: 'Login required', unavailable: 'Unavailable' };
+  var ACCESS = { free: 'Free', subscription: 'Subscription', login: 'Login required', unavailable: 'Unavailable', unknown: 'Access not stated' };
+  var STATUS = { ok: 'Working', dead: 'Dead link', refused: 'Access refused', unreachable: 'Not reachable from a website', insecure: 'Blocked http link' };
   var DEFAULT_HASH = '9af15b336e6a9619928537df30b2e6a2376569fcf9d7e773eccede65606529a0'; // SHA-256 of 0000
 
   /* ---------- storage ---------- */
@@ -255,7 +261,8 @@ body.locked>:not(#gate){display:none}
   /* ---------- data ---------- */
   // Built-in channel shape: [name, country, [categories], logo, [[url, quality]]]
   function fromCustom(c, readOnly){
-    var ch = [c.name, '', [], c.logo || '', c.url ? [[c.url, '']] : []];
+    var ch = [c.name, /^[A-Z]{2}$/.test(c.country || '') ? c.country : '', [], c.logo || '', c.url ? [[c.url, '']] : []];
+    ch.status = c.status || '';
     ch.site = /^https:\/\//i.test(c.site || '') ? c.site : ''; ch.access = ACCESS[c.access] ? c.access : (c.url ? 'free' : 'subscription');
     ch.k = c.name.toLowerCase(); ch.custom = true; ch.id = c.id; ch.cat = c.category || '';
     ch.adult = !!c.adult; ch.src = c.source || 'Added by hand'; ch.readOnly = !!readOnly; ch.raw = c;
@@ -287,7 +294,7 @@ body.locked>:not(#gate){display:none}
       if (!Array.isArray(list)) return;
       repoExtra = list.filter(function(c){ return c && c.name; }).map(function(c, i){
         return fromCustom({ id: 'repo' + i, name: String(c.name), url: /^https?:\/\//i.test(c.url || '') ? c.url : '', site: c.site || '',
-          access: c.access, category: c.category || '', logo: c.logo || '', adult: !!c.adult, source: 'Repository file' }, true);
+          access: c.access, country: String(c.country || '').toUpperCase(), category: c.category || '', logo: c.logo || '', adult: !!c.adult, source: 'Repository file' }, true);
       });
       fillCats(); apply();
     }).catch(function(){});
@@ -369,8 +376,9 @@ body.locked>:not(#gate){display:none}
     var bits = [];
     if (ch.custom) {
       var ab = document.createElement('span'); ab.className = 'badge acc'; ab.textContent = ACCESS[ch.access]; meta.appendChild(ab);
+      if (ch[1]) bits.push((flag[ch[1]] || '') + ' ' + (countryName[ch[1]] || ch[1]));
       bits.push(ch.cat || 'My channels');
-      bits.push(ch[4].length ? 'Plays here' : ch.site ? 'Opens provider site' : 'Listed only');
+      bits.push(ch.status ? STATUS[ch.status] : ch[4].length ? 'Plays here' : ch.site ? 'Opens provider site' : 'Listed only');
     }
     else {
       if (ch[1]) bits.push((flag[ch[1]] || '') + ' ' + (countryName[ch[1]] || ch[1]));
@@ -518,6 +526,7 @@ body.locked>:not(#gate){display:none}
     if (url && !/^https?:\/\//i.test(url)) { e.preventDefault(); $('editNote').textContent = 'The stream link must start with https:// or http://'; return; }
     if (site && !/^https:\/\//i.test(site)) { e.preventDefault(); $('editNote').textContent = 'The provider page must start with https://'; return; }
     var rec = editing || { id: uid(), source: 'Added by hand' };
+    if (rec.url !== url) rec.status = '';
     rec.name = $('eName').value.trim(); rec.url = url; rec.site = site; rec.access = $('eAcc').value; rec.category = $('eCat').value.trim();
     rec.logo = $('eLogo').value.trim(); rec.adult = $('eAdult').checked;
     if (!editing) custom.push(rec);
@@ -543,13 +552,65 @@ body.locked>:not(#gate){display:none}
         info = { name: comma >= 0 ? line.slice(comma + 1).trim() : '', logo: attr('tvg-logo'), category: attr('group-title') };
         if (!info.name) info.name = attr('tvg-name');
       } else if (line.charAt(0) !== '#' && /^https?:\/\//i.test(line)) {
-        out.push({ name: (info && info.name) || 'Channel ' + (out.length + 1), url: line,
+        out.push({ name: (info && info.name) || 'Channel ' + (out.length + 1), url: line, site: '', country: '', cats: [],
           logo: (info && info.logo) || '', category: (info && info.category) || '' });
         info = null;
       }
     });
     return out;
   }
+
+  // Reads a JSON channel directory: a list (or {channels:[...]}) of objects with at least "name".
+  // Understood fields: name, url|stream, website|site, country, category|categories, logo, access, is_nsfw|nsfw|adult, closed.
+  function parseDirectory(d){
+    var list = Array.isArray(d) ? d : (d && (d.channels || d.items || d.data));
+    if (!Array.isArray(list)) throw new Error('no list of channels inside');
+    var out = [];
+    list.forEach(function(c){
+      if (!c || typeof c !== 'object' || c.closed) return;
+      var name = c.name || c.title; if (!name) return;
+      var url = c.url || c.stream || '', site = c.website || c.site || '';
+      var cats = Array.isArray(c.categories) ? c.categories.map(String) : (c.category ? [String(c.category)] : []);
+      out.push({ name: String(name), url: /^https?:\/\//i.test(url) ? url : '', site: /^https:\/\//i.test(site) ? site : '',
+        country: String(c.country || '').toUpperCase().slice(0, 2), cats: cats,
+        category: cats.length ? (catName[cats[0]] || cats[0]) : '', logo: /^https:\/\//i.test(c.logo || '') ? c.logo : '',
+        access: c.access, nsfw: !!(c.is_nsfw || c.nsfw || c.adult) || cats.indexOf('xxx') >= 0 });
+    });
+    return out;
+  }
+
+  /* Stream check: asks each of your stream links whether it answers */
+  function checkOne(c){
+    if (!c.url) return Promise.resolve();
+    if (secure && /^http:\/\//i.test(c.url)) { c.status = 'insecure'; return Promise.resolve(); }
+    var ac = new AbortController(), t = setTimeout(function(){ ac.abort(); }, 8000);
+    return fetch(c.url, { signal: ac.signal, cache: 'no-store' }).then(function(r){
+      c.status = r.ok ? 'ok' : (r.status === 401 || r.status === 403) ? 'refused' : 'dead';
+      ac.abort();
+    }).catch(function(){ c.status = 'unreachable'; }).then(function(){ clearTimeout(t); });
+  }
+  $('checkBtn').onclick = function(){
+    var btn = this, adultTab = tab === 'adult';
+    var list = custom.filter(function(c){ return c.url && !!c.adult === adultTab; });
+    if (!list.length || btn.disabled) { if (!list.length) { btn.textContent = 'No stream links to check'; setTimeout(function(){ btn.textContent = 'Check streams'; }, 2000); } return; }
+    btn.disabled = true; var done = 0, i = 0;
+    function next(){
+      if (i >= list.length) return Promise.resolve();
+      var c = list[i++];
+      return checkOne(c).then(function(){ done++; btn.textContent = 'Checking ' + done + '/' + list.length; return next(); });
+    }
+    Promise.all([next(), next(), next(), next(), next(), next()]).then(function(){
+      saveCustom(); btn.disabled = false; btn.textContent = 'Check streams'; apply();
+    });
+  };
+  $('pruneBtn').onclick = function(){
+    var n = custom.filter(function(c){ return c.status === 'dead'; }).length;
+    if (!n) { $('manageNote').className = 'note ok'; $('manageNote').textContent = 'No dead links found. Run "Check streams" first.'; return; }
+    if (!this.dataset.sure) { this.dataset.sure = '1'; this.textContent = 'Tap again to remove ' + n; return; }
+    this.dataset.sure = ''; this.textContent = 'Remove dead links';
+    custom = custom.filter(function(c){ return c.status !== 'dead'; });
+    saveCustom(); drawSources(); fillCats(); apply();
+  };
 
   $('importBtn').onclick = function(){
     $('importForm').reset(); $('iAdult').checked = tab === 'adult';
@@ -561,30 +622,50 @@ body.locked>:not(#gate){display:none}
     var note = $('importNote'), name = $('iName').value.trim(), url = $('iUrl').value.trim(), text = $('iText').value;
     var allAdult = $('iAdult').checked, acc = $('iAcc').value;
     note.className = 'note';
+    var fCountry = $('iCountry').value.trim().toUpperCase(), fCat = $('iCat').value.trim().toLowerCase(), withNsfw = $('iNsfw').checked;
     function finish(body){
-      var items = parseM3U(body);
-      if (!items.length) { note.textContent = 'No channels found. A playlist starts with #EXTM3U and lists one stream link per channel.'; return; }
-      if (items.length > 5000) items = items.slice(0, 5000);
+      var items = [], adultRe = /\b(adult|xxx|18\+|nsfw)/i, kind = 'playlist';
+      var t = body.replace(/^﻿/, '').trim();
+      if (t.charAt(0) === '[' || t.charAt(0) === '{') {
+        kind = 'directory';
+        try { items = parseDirectory(JSON.parse(t)); }
+        catch (err) { note.textContent = 'That looks like JSON but could not be read: ' + err.message; return; }
+      } else {
+        items = parseM3U(t).map(function(it){ it.nsfw = adultRe.test(it.category); return it; });
+      }
+      var total = items.length, skippedAdult = 0;
+      if (!total) { note.textContent = 'No channels found. Expected an M3U playlist (starts with #EXTM3U) or a JSON list of channels with a "name" field.'; return; }
+      items = items.filter(function(it){
+        if (fCountry && it.country !== fCountry) return false;
+        if (fCat && it.category.toLowerCase().indexOf(fCat) < 0 && !it.cats.some(function(c){ return c.toLowerCase() === fCat; })) return false;
+        if (it.nsfw && !withNsfw && !allAdult) { skippedAdult++; return false; }
+        return true;
+      });
+      if (!items.length) { note.textContent = 'Nothing matched: ' + total.toLocaleString() + ' entries read' + (skippedAdult ? ', ' + skippedAdult + ' marked adult were skipped' : '') + '. Loosen the country or category filter.'; return; }
+      if (items.length > 3000) { note.textContent = items.length.toLocaleString() + ' entries match, which is more than the 3,000 this browser can hold from one source. Narrow it with a country or category.'; return; }
+      var have = new Set(custom.map(function(c){ return c.source + '|' + c.name + '|' + (c.url || ''); }));
       items.forEach(function(it){
-        custom.push({ id: uid(), name: it.name.slice(0, 80), url: it.url, category: it.category.slice(0, 40), logo: it.logo,
-          access: acc, adult: allAdult || /\b(adult|xxx|18\+)/i.test(it.category), source: name });
+        if (have.has(name + '|' + it.name + '|' + it.url)) return;
+        custom.push({ id: uid(), name: it.name.slice(0, 80), url: it.url, site: it.site, country: it.country,
+          category: it.category.slice(0, 40), logo: it.logo, access: ACCESS[it.access] ? it.access : acc,
+          adult: allAdult || it.nsfw, source: name });
       });
       if (!saveCustom()) {
         custom = custom.filter(function(c){ return c.source !== name; }); saveCustom();
-        note.textContent = 'This playlist is too big for the browser\'s storage. Import a smaller one.'; return;
+        note.textContent = 'This ' + kind + ' is too big for the browser\'s storage. Narrow it with a country or category.'; return;
       }
       $('dlgImport').close(); fillCats(); apply();
     }
     if (text.trim()) return finish(text);
-    if (!/^https?:\/\//i.test(url)) { note.textContent = 'Enter a playlist link or paste the playlist text.'; return; }
+    if (!/^https?:\/\//i.test(url)) { note.textContent = 'Enter a link or paste the contents.'; return; }
     if (secure && /^http:\/\//i.test(url)) { note.textContent = 'This is an http:// link, which the browser blocks on this https:// site. Open the link yourself, copy everything, and paste it into the text box.'; return; }
-    note.className = 'note ok'; note.textContent = 'Fetching playlist…';
+    note.className = 'note ok'; note.textContent = 'Fetching…';
     fetch(url).then(function(r){
       if (!r.ok) throw new Error('the server answered HTTP ' + r.status + (r.status === 401 || r.status === 403 ? ' (login refused or expired)' : ''));
       return r.text();
     }).then(function(body){ note.className = 'note'; finish(body); }).catch(function(err){
       note.className = 'note';
-      note.textContent = /HTTP/.test(err.message) ? 'Could not fetch the playlist: ' + err.message + '.'
+      note.textContent = /HTTP/.test(err.message) ? 'Could not fetch it: ' + err.message + '.'
         : 'The browser could not fetch that link (the provider does not allow websites to read it). Open the link yourself, copy everything, and paste it into the text box.';
     });
   };
@@ -626,7 +707,7 @@ body.locked>:not(#gate){display:none}
       list.forEach(function(c){
         var u = /^https?:\/\//i.test(c.url || '') ? c.url : '';
         if (!c || !c.name || (u && have.has(u))) return;
-        custom.push({ id: uid(), name: String(c.name).slice(0, 80), url: u, site: c.site || '', access: c.access, category: String(c.category || '').slice(0, 40),
+        custom.push({ id: uid(), name: String(c.name).slice(0, 80), url: u, site: c.site || '', access: c.access, country: c.country || '', category: String(c.category || '').slice(0, 40),
           logo: c.logo || '', adult: !!c.adult, source: c.source || 'Restored' }); if (u) have.add(u); n++;
       });
       saveCustom(); drawSources(); fillCats(); apply();

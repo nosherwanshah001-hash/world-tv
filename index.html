@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World TV</title>
+<meta name="description" content="Browse and watch free, publicly available TV channels from around the world.">
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<style>
+:root{
+  --bg:#0e1216; --panel:#161c22; --panel2:#1e262e; --line:#2a343d;
+  --ink:#eef2f4; --muted:#93a1ab; --accent:#ffb347; --bad:#ff7a6b;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 12px}
+.brand{display:flex;align-items:baseline;gap:10px;padding:12px 0 8px}
+.brand h1{margin:0;font-size:20px;letter-spacing:.02em}
+.brand h1 span{color:var(--accent)}
+.brand small{color:var(--muted)}
+
+#stage{display:none;background:#000}
+#stage.on{display:block}
+#stage .wrap{padding:0}
+video{display:block;width:100%;max-height:56vh;aspect-ratio:16/9;background:#000}
+.now{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 12px;background:var(--panel)}
+.now b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now .msg{color:var(--muted);font-size:13px;order:5;flex-basis:100%}
+.now .msg.bad{color:var(--bad)}
+.now button{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
+
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 0 10px}
+.filters input{grid-column:1/-1}
+.filters input,.filters select{width:100%;background:var(--panel);border:1px solid var(--line);
+  border-radius:10px;padding:10px 12px;min-height:44px}
+.filters input:focus,.filters select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tabs{display:flex;gap:8px;padding-bottom:10px}
+.tabs button{flex:0 0 auto;background:var(--panel);border:1px solid var(--line);border-radius:999px;
+  padding:6px 14px;cursor:pointer;color:var(--muted)}
+.tabs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#1a1206;font-weight:600}
+.count{margin-left:auto;align-self:center;color:var(--muted);font-size:13px}
+
+main{padding:12px 0 40px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.card{position:relative;display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--panel);
+  border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;min-height:112px}
+.card:hover{border-color:var(--muted)}
+.card.playing{border-color:var(--accent)}
+.logo{height:44px;display:flex;align-items:center}
+.logo img{max-height:44px;max-width:90px;object-fit:contain;background:#fff;border-radius:6px;padding:3px}
+.logo i{display:grid;place-items:center;width:44px;height:44px;border-radius:8px;background:var(--panel2);
+  font-style:normal;font-weight:700;color:var(--accent)}
+.card .name{font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.card .meta{color:var(--muted);font-size:12px;margin-top:auto}
+.fav{position:absolute;top:6px;right:6px;background:none;border:0;font-size:18px;line-height:1;
+  padding:6px;cursor:pointer;color:var(--muted)}
+.fav.on{color:var(--accent)}
+#more{display:none;margin:16px auto 0;background:var(--panel2);border:1px solid var(--line);
+  border-radius:10px;padding:10px 18px;cursor:pointer}
+.empty{color:var(--muted);padding:30px 0;text-align:center}
+footer{color:var(--muted);font-size:12px;padding:0 0 30px}
+footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+
+<section id="stage" aria-label="Player">
+  <div class="wrap">
+    <video id="video" controls playsinline autoplay></video>
+    <div class="now">
+      <b id="nowName"></b>
+      <span class="msg" id="nowMsg"></span>
+      <button id="nextSrc" hidden>Try other source</button>
+      <button id="closeBtn" aria-label="Close player">✕</button>
+    </div>
+  </div>
+</section>
+
+<header>
+  <div class="wrap">
+    <div class="brand"><h1>World <span>TV</span></h1><small id="stamp">Loading channels…</small></div>
+    <div class="filters">
+      <input id="q" type="search" placeholder="Search channels" autocomplete="off" aria-label="Search channels">
+      <select id="country" aria-label="Country"><option value="">All countries</option></select>
+      <select id="category" aria-label="Category"><option value="">All categories</option></select>
+    </div>
+    <div class="tabs">
+      <button id="tabAll" aria-pressed="true">All</button>
+      <button id="tabFav" aria-pressed="false">★ Favourites</button>
+      <span class="count" id="count"></span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="grid"></div>
+  <div class="empty" id="empty" hidden>No channels match.</div>
+  <button id="more">Show more</button>
+</main>
+
+<footer class="wrap">
+  Channel links come from the public <a href="https://github.com/iptv-org/iptv" rel="noopener">iptv-org</a> index
+  of freely available streams. This site hosts no video. Some channels are offline or only work in their own country.
+</footer>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var PAGE = 120;
+  var all = [], view = [], shown = 0, countryName = {}, flag = {}, catName = {};
+  var favOnly = false, favs = new Set(), hls = null, current = null, srcIndex = 0, timer = null;
+  var secure = location.protocol === 'https:';
+
+  try { favs = new Set(JSON.parse(localStorage.getItem('worldtv.favs') || '[]')); } catch (e) {}
+  function saveFavs(){ try { localStorage.setItem('worldtv.favs', JSON.stringify([...favs])); } catch (e) {} }
+  function keyOf(ch){ return ch[0] + '|' + ch[1]; }
+
+  fetch('data/channels.json').then(function(r){
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }).then(function(d){
+    d.countries.forEach(function(c){
+      countryName[c[0]] = c[1]; flag[c[0]] = c[2];
+      $('country').add(new Option(c[2] + ' ' + c[1], c[0]));
+    });
+    d.categories.forEach(function(c){
+      catName[c[0]] = c[1];
+      $('category').add(new Option(c[1], c[0]));
+    });
+    all = d.channels;
+    all.forEach(function(ch){ ch.k = ch[0].toLowerCase(); });
+    $('stamp').textContent = all.length.toLocaleString() + ' channels · updated ' + d.updated;
+    apply();
+  }).catch(function(err){
+    $('stamp').textContent = 'Could not load the channel list (' + err.message + ').';
+  });
+
+  function apply(){
+    var q = $('q').value.trim().toLowerCase(), co = $('country').value, ca = $('category').value;
+    view = all.filter(function(ch){
+      if (favOnly && !favs.has(keyOf(ch))) return false;
+      if (co && ch[1] !== co) return false;
+      if (ca && ch[2].indexOf(ca) < 0) return false;
+      if (q && ch.k.indexOf(q) < 0) return false;
+      return true;
+    });
+    $('grid').textContent = ''; shown = 0;
+    $('count').textContent = view.length.toLocaleString() + ' shown';
+    $('empty').hidden = view.length > 0;
+    $('empty').textContent = favOnly && !favs.size ? 'Tap ☆ on a channel to save it here.' : 'No channels match.';
+    more();
+  }
+
+  function more(){
+    var frag = document.createDocumentFragment();
+    view.slice(shown, shown + PAGE).forEach(function(ch){ frag.appendChild(card(ch)); });
+    shown = Math.min(shown + PAGE, view.length);
+    $('grid').appendChild(frag);
+    $('more').style.display = shown < view.length ? 'block' : 'none';
+  }
+
+  function card(ch){
+    var el = document.createElement('div');
+    el.className = 'card' + (current === ch ? ' playing' : '');
+    el.tabIndex = 0; el.setAttribute('role', 'button');
+    var logo = document.createElement('div'); logo.className = 'logo';
+    function letter(){ var i = document.createElement('i'); i.textContent = ch[0].charAt(0).toUpperCase(); logo.textContent = ''; logo.appendChild(i); }
+    if (ch[3]) {
+      var img = new Image(); img.loading = 'lazy'; img.alt = ''; img.referrerPolicy = 'no-referrer';
+      img.onerror = letter; img.src = ch[3]; logo.appendChild(img);
+    } else letter();
+    var name = document.createElement('div'); name.className = 'name'; name.textContent = ch[0];
+    var meta = document.createElement('div'); meta.className = 'meta';
+    var bits = [];
+    if (ch[1]) bits.push((flag[ch[1]] || '') + ' ' + (countryName[ch[1]] || ch[1]));
+    if (ch[2].length) bits.push(catName[ch[2][0]] || ch[2][0]);
+    if (ch[4][0][1]) bits.push(ch[4][0][1]);
+    meta.textContent = bits.join(' · ');
+    var fav = document.createElement('button'); fav.className = 'fav';
+    function paint(){ var on = favs.has(keyOf(ch)); fav.classList.toggle('on', on); fav.textContent = on ? '★' : '☆';
+      fav.setAttribute('aria-label', (on ? 'Remove from' : 'Add to') + ' favourites'); }
+    paint();
+    fav.onclick = function(e){ e.stopPropagation(); var k = keyOf(ch); favs.has(k) ? favs.delete(k) : favs.add(k); saveFavs(); paint(); };
+    el.append(logo, name, meta, fav);
+    el.onclick = function(){ play(ch, 0); mark(el); };
+    el.onkeydown = function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } };
+    return el;
+  }
+
+  function mark(el){
+    var old = document.querySelector('.card.playing'); if (old) old.classList.remove('playing');
+    el.classList.add('playing');
+  }
+
+  function say(text, bad){ $('nowMsg').textContent = text; $('nowMsg').className = 'msg' + (bad ? ' bad' : ''); }
+
+  function stop(){
+    clearTimeout(timer);
+    if (hls) { hls.destroy(); hls = null; }
+    var v = $('video'); v.pause(); v.removeAttribute('src'); v.load();
+  }
+
+  function fail(reason){
+    clearTimeout(timer);
+    if (!current) return;
+    if (srcIndex + 1 < current[4].length) { play(current, srcIndex + 1); return; }
+    stop();
+    say(reason || 'This channel is not responding right now.', true);
+  }
+
+  function play(ch, i){
+    stop();
+    current = ch; srcIndex = i;
+    var url = ch[4][i][0], v = $('video');
+    $('stage').classList.add('on');
+    $('nowName').textContent = ch[0];
+    $('nextSrc').hidden = ch[4].length < 2;
+    say('Connecting…' + (ch[4].length > 1 ? ' (source ' + (i + 1) + ' of ' + ch[4].length + ')' : ''));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    if (secure && url.indexOf('http://') === 0) {
+      return fail('This channel uses an old insecure link that browsers block on secure pages.');
+    }
+    timer = setTimeout(function(){ fail(); }, 15000);
+    v.onplaying = function(){ clearTimeout(timer); say('Live'); };
+    v.onerror = function(){ fail(); };
+
+    var isHls = /\.m3u8?(\?|$)/i.test(url) || !/\.(mp4|webm|ogg|mpd)(\?|$)/i.test(url);
+    if (isHls && window.Hls && Hls.isSupported()) {
+      hls = new Hls({ enableWorker: true, lowLatencyMode: false });
+      hls.on(Hls.Events.ERROR, function(_, data){
+        if (!data.fatal) return;
+        if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !hls._recovered) { hls._recovered = true; hls.recoverMediaError(); return; }
+        fail();
+      });
+      hls.loadSource(url); hls.attachMedia(v);
+      hls.on(Hls.Events.MANIFEST_PARSED, function(){ v.play().catch(function(){}); });
+    } else {
+      v.src = url; v.play().catch(function(){});
+    }
+  }
+
+  var deb;
+  $('q').oninput = function(){ clearTimeout(deb); deb = setTimeout(apply, 150); };
+  $('country').onchange = apply; $('category').onchange = apply;
+  $('more').onclick = more;
+  $('tabAll').onclick = function(){ favOnly = false; tabs(); };
+  $('tabFav').onclick = function(){ favOnly = true; tabs(); };
+  function tabs(){ $('tabAll').setAttribute('aria-pressed', !favOnly); $('tabFav').setAttribute('aria-pressed', favOnly); apply(); }
+  $('nextSrc').onclick = function(){ if (current) play(current, (srcIndex + 1) % current[4].length); };
+  $('closeBtn').onclick = function(){ stop(); current = null; $('stage').classList.remove('on');
+    var old = document.querySelector('.card.playing'); if (old) old.classList.remove('playing'); };
+})();
+</script>
+</body>
+</html>

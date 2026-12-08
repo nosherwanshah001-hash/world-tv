@@ -24,7 +24,10 @@ The site asks for a password before showing anything. The default is `0000`. Thi
 
 Open **My channels** on the site. Nothing there needs a code change.
 
-- **Add channel**: a name, a stream link, a category you choose, and an optional logo.
+- **Add channel**: a name, a category you choose, an access label (Free, Subscription, Login required, Unavailable), and either a stream link, a provider page, or neither.
+  - With a stream link it plays on the site.
+  - With only a provider page it shows an "Open provider site" button, for services you watch on their own site with your account.
+  - With neither it is listed only, so you can keep a catalogue and fill in sources later.
 - **Import playlist**: paste the M3U link or text from a TV provider you subscribe to. Every channel in it is added under that playlist's name.
 - **Manage**: remove a whole playlist, save a backup file, restore it on another device, change the 18+ PIN.
 - The pencil on a channel edits or deletes it.
@@ -35,7 +38,8 @@ For free public channels you want on every device, list them in `data/my-channel
 
 ```json
 [
-  { "name": "Example News", "url": "https://example.com/live.m3u8", "category": "News", "logo": "" }
+  { "name": "Example News", "url": "https://example.com/live.m3u8", "category": "News", "access": "free" },
+  { "name": "Example Premium", "site": "https://example.com/watch", "category": "Movies", "access": "subscription" }
 ]
 ```
 
